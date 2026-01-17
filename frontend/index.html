@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internet Plan Predictor</title>
+
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f2f5fe, #764ba2);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+      }
+
+      .card {
+        background: white;
+        padding: 30px;
+        width: 350px;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        animation: fadeIn 0.8s ease-in-out;
+      }
+
+      h2 {
+        margin-bottom: 20px;
+        color: #333;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        background: #2c50ee;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      button:hover {
+        background: #5a67d8;
+      }
+
+      .result {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      .yes {
+        color: green;
+      }
+
+      .no {
+        color: red;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <h2>🌐 Internet Plan Predictor</h2>
+
+      <input type="number" id="usage" placeholder="Daily Usage (GB)" />
+
+      <input type="number" id="streaming" placeholder="Streaming Hours" />
+
+      <select id="model">
+        <option value="logistic">Logistic Regression</option>
+        <option value="tree">Decision Tree</option>
+      </select>
+
+      <button onclick="predict()">Predict Plan</button>
+
+      <div id="result" class="result"></div>
+    </div>
+
+    <script>
+      function predict() {
+        const usage = document.getElementById("usage").value;
+        const streaming = document.getElementById("streaming").value;
+        const model = document.getElementById("model").value;
+        const resultDiv = document.getElementById("result");
+
+        if (!usage || !streaming) {
+          resultDiv.innerHTML = "⚠ Please fill all fields";
+          resultDiv.className = "result";
+          return;
+        }
+
+        resultDiv.innerHTML = "⏳ Predicting...";
+
+        fetch("https://YOUR-BACKEND.onrender.com/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            daily_usage_gb: Number(usage),
+            streaming_hours: Number(streaming),
+            model: model,
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.recommend_premium === "Yes") {
+              resultDiv.innerHTML = "✅ Premium Plan Recommended";
+              resultDiv.className = "result yes";
+            } else {
+              resultDiv.innerHTML = "❌ Basic Plan Recommended";
+              resultDiv.className = "result no";
+            }
+          })
+          .catch((err) => {
+            console.error(err);
+            resultDiv.innerHTML = "❌ Server Error";
+            resultDiv.className = "result";
+          });
+      }
+    </script>
+  </body>
+</html>
